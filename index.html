@@ -1,0 +1,1297 @@
+<!doctype html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Familien-Essensplaner</title>
+  <style>
+    :root {
+      --text-xs:   clamp(0.75rem,  0.7rem  + 0.25vw, 0.875rem);
+      --text-sm:   clamp(0.875rem, 0.8rem  + 0.35vw, 1rem);
+      --text-base: clamp(1rem,     0.95rem + 0.25vw, 1.125rem);
+      --text-lg:   clamp(1.125rem, 1rem    + 0.75vw, 1.5rem);
+      --text-xl:   clamp(1.5rem,   1.2rem  + 1.25vw, 2.25rem);
+      --text-2xl:  clamp(2rem,     1.2rem  + 2.5vw,  3.5rem);
+
+      --space-1:  0.25rem;
+      --space-2:  0.5rem;
+      --space-3:  0.75rem;
+      --space-4:  1rem;
+      --space-5:  1.25rem;
+      --space-6:  1.5rem;
+      --space-8:  2rem;
+      --space-10: 2.5rem;
+      --space-12: 3rem;
+
+      --color-bg:             #050816;
+      --color-surface:        #0b1020;
+      --color-surface-2:      #11162a;
+      --color-surface-offset: #151b30;
+      --color-border:         #242b45;
+      --color-text:           #fafafa;
+      --color-text-muted:     #9ca3af;
+      --color-primary:        #38bdf8;
+      --color-primary-soft:   rgba(56, 189, 248, 0.22);
+      --color-accent:         #a855f7;
+      --color-error:          #f97373;
+
+      --radius-sm: 0.4rem;
+      --radius-md: 0.6rem;
+      --radius-lg: 0.9rem;
+      --radius-xl: 1.2rem;
+      --radius-full: 9999px;
+
+      --shadow-sm: 0 10px 25px rgba(15, 23, 42, 0.55);
+      --shadow-md: 0 18px 45px rgba(15, 23, 42, 0.9);
+
+      --content-default: 1080px;
+    }
+
+    [data-theme="light"] {
+      --color-bg:             #f4f4fb;
+      --color-surface:        #ffffff;
+      --color-surface-2:      #f7f7ff;
+      --color-surface-offset: #eef0ff;
+      --color-border:         #d4d4f7;
+      --color-text:           #020617;
+      --color-text-muted:     #6b7280;
+      --color-primary:        #2563eb;
+      --color-primary-soft:   rgba(37, 99, 235, 0.12);
+      --color-accent:         #a855f7;
+      --color-error:          #b91c1c;
+
+      --shadow-sm: 0 10px 25px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 20px 55px rgba(15, 23, 42, 0.14);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      font-size: var(--text-base);
+      background: radial-gradient(circle at top, #1e293b 0, #020617 45%, #000 100%);
+      color: var(--color-text);
+      line-height: 1.6;
+      padding: var(--space-6) var(--space-3) var(--space-10);
+    }
+
+    @media (min-width: 720px) {
+      body { padding-inline: var(--space-6); }
+    }
+
+    .shell {
+      max-width: var(--content-default);
+      margin: 0 auto;
+      background: radial-gradient(circle at 0 0, rgba(56,189,248,0.16) 0, transparent 45%),
+                  radial-gradient(circle at 100% 100%, rgba(168,85,247,0.18) 0, transparent 40%),
+                  var(--color-surface-2);
+      border-radius: 1.8rem;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(148,163,184,0.22);
+      padding: var(--space-6) var(--space-4) var(--space-6);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .shell::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top center, rgba(255,255,255,0.22) 0, transparent 55%);
+      mix-blend-mode: soft-light;
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    .shell-inner { position: relative; z-index: 1; }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      margin-bottom: var(--space-5);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .logo-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 40% 60% 55% 45%;
+      background: conic-gradient(from 210deg, #38bdf8, #a855f7, #22c55e, #38bdf8);
+      position: relative;
+      box-shadow: 0 12px 35px rgba(56,189,248,0.4);
+      overflow: hidden;
+    }
+
+    .logo-mark::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border-radius: inherit;
+      border: 1px solid rgba(15,23,42,0.3);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.6);
+    }
+
+    .logo-text-main {
+      font-weight: 650;
+      font-size: var(--text-lg);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .logo-text-sub {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+    }
+
+    .theme-toggle {
+      padding: 0.4rem 0.8rem;
+      border-radius: var(--radius-full);
+      border: 1px solid rgba(148,163,184,0.4);
+      background: rgba(15,23,42,0.6);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: var(--color-text-muted);
+      font-size: var(--text-xs);
+      backdrop-filter: blur(14px);
+    }
+
+    [data-theme="light"] .theme-toggle {
+      background: rgba(255,255,255,0.8);
+    }
+
+    .theme-toggle span.icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--color-primary-soft);
+      color: var(--color-primary);
+      font-size: 1rem;
+    }
+
+    h1 {
+      font-size: var(--text-2xl);
+      margin-bottom: 0.4rem;
+      letter-spacing: 0.02em;
+    }
+
+    .hero-row {
+      display: grid;
+      gap: var(--space-4);
+      margin-bottom: var(--space-5);
+    }
+
+    @media (min-width: 880px) {
+      .hero-row {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2.3fr);
+        align-items: center;
+      }
+    }
+
+    .hero-text {
+      color: var(--color-text-muted);
+      max-width: 36rem;
+      font-size: var(--text-sm);
+    }
+
+    .hero-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: var(--space-2);
+    }
+
+    .hero-pill {
+      padding: 0.1rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.65);
+      color: var(--color-text-muted);
+      font-size: var(--text-xs);
+      border: 1px solid rgba(148,163,184,0.35);
+      backdrop-filter: blur(12px);
+    }
+
+    [data-theme="light"] .hero-pill {
+      background: rgba(255,255,255,0.8);
+    }
+
+    .hero-card {
+      border-radius: 1.4rem;
+      padding: var(--space-4);
+      background: radial-gradient(circle at 10% 0, rgba(56,189,248,0.22) 0, transparent 60%),
+                  linear-gradient(145deg, rgba(15,23,42,0.95), rgba(8,47,73,0.9));
+      border: 1px solid rgba(56,189,248,0.3);
+      box-shadow: 0 18px 55px rgba(15,23,42,0.85);
+      color: #ecfeff;
+    }
+
+    [data-theme="light"] .hero-card {
+      background: radial-gradient(circle at 0 0, rgba(56,189,248,0.22) 0, transparent 55%),
+                  linear-gradient(145deg, #eef2ff, #e0f2fe);
+      color: #020617;
+      box-shadow: 0 18px 55px rgba(15,23,42,0.18);
+    }
+
+    .hero-card h2 {
+      font-size: var(--text-lg);
+      margin-bottom: 0.6rem;
+    }
+
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      margin-top: var(--space-3);
+      font-size: var(--text-xs);
+    }
+
+    .hero-stat-label { opacity: 0.78; }
+    .hero-stat-value { font-weight: 600; }
+
+    .layout-main {
+      display: grid;
+      gap: var(--space-4);
+    }
+
+    @media (min-width: 1024px) {
+      .layout-main {
+        grid-template-columns: minmax(0, 2.4fr) minmax(0, 2.1fr) minmax(0, 1.9fr);
+        align-items: start;
+      }
+    }
+
+    .card {
+      background: linear-gradient(145deg, rgba(15,23,42,0.95), rgba(15,23,42,0.88));
+      border-radius: var(--radius-xl);
+      padding: var(--space-4);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(148,163,184,0.4);
+    }
+
+    [data-theme="light"] .card {
+      background: linear-gradient(145deg, #ffffff, #f4f5ff);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-bottom: var(--space-3);
+    }
+
+    .card-title {
+      font-size: var(--text-lg);
+      font-weight: 600;
+    }
+
+    .badge {
+      padding: 0.15rem 0.7rem;
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      background: var(--color-primary-soft);
+      color: var(--color-primary);
+      border: 1px solid rgba(56,189,248,0.5);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: var(--space-3);
+    }
+
+    .btn-primary, .btn-ghost {
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-full);
+      font-size: var(--text-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      border: 1px solid transparent;
+      transition: transform 0.12s ease-out, box-shadow 0.12s ease-out, border-color 0.12s ease-out, background 0.12s ease-out;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--color-primary), #22c55e);
+      color: white;
+      box-shadow: 0 14px 35px rgba(37,99,235,0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 40px rgba(37,99,235,0.6);
+    }
+
+    .btn-ghost {
+      background: rgba(15,23,42,0.7);
+      color: var(--color-text);
+      border-color: rgba(148,163,184,0.45);
+    }
+
+    [data-theme="light"] .btn-ghost { background: rgba(255,255,255,0.85); }
+
+    .btn-ghost:hover {
+      transform: translateY(-1px);
+      border-color: var(--color-primary);
+    }
+
+    .btn-ghost.small { padding: 0.3rem 0.7rem; font-size: var(--text-xs); }
+
+    .muted { color: var(--color-text-muted); }
+
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: var(--space-3);
+    }
+
+    .day-card {
+      background: radial-gradient(circle at 0 0, rgba(56,189,248,0.22) 0, transparent 65%),
+                  rgba(15,23,42,0.96);
+      border-radius: var(--radius-lg);
+      padding: var(--space-3);
+      border: 1px solid rgba(148,163,184,0.5);
+      cursor: pointer;
+      transition: transform 0.12s ease-out, box-shadow 0.12s ease-out, border-color 0.12s ease-out, background 0.12s ease-out;
+      position: relative;
+      overflow: hidden;
+    }
+
+    [data-theme="light"] .day-card {
+      background: radial-gradient(circle at 0 0, rgba(56,189,248,0.18) 0, transparent 55%), #ffffff;
+    }
+
+    .day-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--color-primary);
+    }
+
+    .day-card.selected {
+      border-color: var(--color-accent);
+      box-shadow: 0 0 0 2px rgba(168,85,247,0.7);
+    }
+
+    .day-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom right, transparent 0, rgba(15,23,42,0.2) 55%, transparent 100%);
+      mix-blend-mode: soft-light;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .day-name {
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-text-muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .day-meal {
+      font-weight: 600;
+      margin-bottom: 0.15rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .day-note {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      position: relative;
+      z-index: 1;
+    }
+
+    .recipes-list {
+      max-height: 420px;
+      overflow: auto;
+      padding-right: var(--space-1);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .recipe-item {
+      padding: 0.45rem 0.6rem;
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-2);
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: rgba(15,23,42,0.6);
+      color: inherit;
+      text-align: left;
+    }
+
+    [data-theme="light"] .recipe-item { background: rgba(248,250,252,0.9); }
+
+    .recipe-item small { font-size: var(--text-xs); color: var(--color-text-muted); }
+
+    .recipe-item:hover {
+      border-color: var(--color-primary);
+      background: rgba(15,23,42,0.9);
+    }
+
+    [data-theme="light"] .recipe-item:hover { background: #e5edff; }
+
+    .recipe-item.active {
+      background: linear-gradient(135deg, var(--color-primary), #22c55e);
+      border-color: transparent;
+      color: white;
+    }
+
+    .recipe-item.active small { color: rgba(255,255,255,0.85); }
+
+    .detail-layout {
+      display: grid;
+      gap: var(--space-3);
+    }
+
+    @media (min-width: 720px) {
+      .detail-layout { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr); }
+    }
+
+    .detail-block h3 {
+      font-size: var(--text-sm);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--color-text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-bottom: var(--space-2);
+      font-size: var(--text-xs);
+    }
+
+    .pill {
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      background: var(--color-surface-offset);
+      border: 1px solid rgba(148,163,184,0.4);
+    }
+
+    .ingredients, .steps {
+      font-size: var(--text-sm);
+      padding-left: 1.1rem;
+    }
+
+    .ingredients li + li, .steps li + li { margin-top: 0.25rem; }
+
+    .ingredients { list-style: disc; }
+    .steps { list-style: decimal; }
+
+    .small-text { font-size: var(--text-xs); }
+
+    .shopping-list {
+      max-height: 230px;
+      overflow: auto;
+      font-size: var(--text-sm);
+      padding-left: 1rem;
+    }
+
+    .shopping-list li + li { margin-top: 0.2rem; }
+
+    .shopping-empty { font-size: var(--text-xs); color: var(--color-text-muted); }
+
+    .history-weeks {
+      max-height: 230px;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .history-week {
+      border-radius: var(--radius-md);
+      border: 1px dashed rgba(148,163,184,0.5);
+      padding: 0.45rem 0.6rem;
+      font-size: var(--text-xs);
+    }
+
+    .history-week-title {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-2);
+      margin-bottom: 0.2rem;
+      color: var(--color-text-muted);
+    }
+
+    .history-week-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.2rem 0.5rem;
+    }
+
+    .history-day { opacity: 0.8; }
+
+    footer {
+      margin-top: var(--space-5);
+      text-align: center;
+      font-size: var(--text-xs);
+      color: rgba(148,163,184,0.9);
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <div class="shell">
+    <div class="shell-inner">
+      <header>
+        <div class="logo" aria-label="Familien-Essensplaner">
+          <div class="logo-mark" aria-hidden="true"></div>
+          <div>
+            <div class="logo-text-main">Family Meal Flow</div>
+            <div class="logo-text-sub">Wochenpläne, Zutaten &amp; Inspiration</div>
+          </div>
+        </div>
+        <button class="theme-toggle" type="button" id="themeToggle" aria-label="Darstellung umschalten">
+          <span class="icon" id="themeIcon">🌞</span>
+          <span>Hell / Dunkel</span>
+        </button>
+      </header>
+
+      <section class="hero-row" aria-label="Einführung">
+        <div>
+          <h1>Woche selbst planen – per Klick zuordnen</h1>
+          <p class="hero-text">
+            Wähle zuerst einen Wochentag aus und ordne ihm dann per Klick ein Gericht aus der Bibliothek zu.
+            So plant ihr eure Woche genau so, wie ihr wollt – ohne jeden Tag alles neu überlegen zu müssen.
+          </p>
+          <div class="hero-pill-row">
+            <span class="hero-pill">Über 30 Gerichte – Klassiker &amp; neue Ideen</span>
+            <span class="hero-pill">Wochenplan, Einkaufsliste &amp; Verlauf</span>
+            <span class="hero-pill">Verlauf als Datei exportierbar</span>
+          </div>
+        </div>
+        <div class="hero-card" aria-label="Schnellübersicht">
+          <h2>Planungs-Tools</h2>
+          <p class="small-text">1. Tag auswählen → 2. Gericht anklicken → fertig. Optional kannst du Vorschläge würfeln.</p>
+          <div class="controls" style="margin-top: var(--space-3);">
+            <button class="btn-primary" type="button" id="suggestWeekBtn">Vorschläge für Woche würfeln</button>
+            <button class="btn-ghost" type="button" id="clearWeekBtn">Woche leeren</button>
+          </div>
+          <div class="hero-stats">
+            <div>
+              <div class="hero-stat-label">Gerichte aktuell</div>
+              <div class="hero-stat-value" id="statRecipes">–</div>
+            </div>
+            <div>
+              <div class="hero-stat-label">Ø Kochzeit</div>
+              <div class="hero-stat-value" id="statAvgTime">ca. 30 min</div>
+            </div>
+            <div>
+              <div class="hero-stat-label">Aktiv ausgewählter Tag</div>
+              <div class="hero-stat-value" id="statSelectedDay">Keiner</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <main class="layout-main">
+        <section class="card" aria-label="Wochenplan">
+          <div class="card-header">
+            <h2 class="card-title">Diese Woche</h2>
+            <span class="badge" id="weekBadge">Woche 1</span>
+          </div>
+          <p class="small-text muted" style="margin-bottom: var(--space-3);">
+            Tippe auf einen Tag, um ihn zu markieren. Danach klickst du in der Gerichte-Bibliothek auf ein Rezept, um es diesem Tag zuzuordnen.
+          </p>
+          <div class="week-grid" id="weekGrid" aria-label="Essensplan"></div>
+        </section>
+
+        <section class="card" aria-label="Rezeptdetails &amp; Liste">
+          <div class="card-header">
+            <h2 class="card-title" id="detailTitle">Rezeptdetails</h2>
+            <span class="badge" id="servingsBadge">4 Portionen</span>
+          </div>
+          <div class="detail-layout">
+            <div class="detail-block">
+              <h3>Gericht</h3>
+              <div class="pill-row">
+                <span class="pill" id="detailCategory">–</span>
+                <span class="pill" id="detailTime">–</span>
+              </div>
+              <h3>Zutaten (für zu Hause)</h3>
+              <ul class="ingredients" id="ingredientsList"></ul>
+              <div class="controls" style="margin-top: var(--space-3);">
+                <button class="btn-ghost" type="button" id="addCurrentToListBtn">Für dieses Gericht einkaufen</button>
+                <button class="btn-ghost" type="button" id="addWeekToListBtn">Für ganze Woche einkaufen</button>
+              </div>
+            </div>
+            <div class="detail-block">
+              <h3>Zubereitung</h3>
+              <ol class="steps" id="stepsList"></ol>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-label="Einkaufsliste &amp; Verlauf">
+          <div class="card-header">
+            <h2 class="card-title">Einkauf &amp; Verlauf</h2>
+          </div>
+          <div style="display:flex; flex-direction:column; gap: var(--space-3);">
+            <div>
+              <div class="small-text" style="margin-bottom: 0.3rem;">Aktuelle Einkaufsliste (nur Produkte, ohne Grammangaben)</div>
+              <ul class="shopping-list" id="shoppingList"></ul>
+              <div id="shoppingEmpty" class="shopping-empty">Noch nichts ausgewählt – füge Zutaten über die Buttons bei den Rezepten hinzu.</div>
+              <div class="controls" style="margin-top: 0.4rem;">
+                <button class="btn-ghost" type="button" id="downloadListBtn">Liste herunterladen (.txt)</button>
+                <button class="btn-ghost" type="button" id="clearListBtn">Liste leeren</button>
+              </div>
+            </div>
+            <div>
+              <div class="small-text" style="margin-bottom: 0.3rem;">Gespeicherte Wochen</div>
+              <div class="history-weeks" id="historyWeeks"></div>
+              <div class="controls" style="margin-top: 0.4rem;">
+                <button class="btn-ghost small" type="button" id="saveWeekBtn">Aktuelle Woche speichern</button>
+                <button class="btn-ghost small" type="button" id="exportHistoryBtn">Verlauf exportieren (.json)</button>
+                <button class="btn-ghost small" type="button" id="importHistoryBtn">Verlauf importieren</button>
+                <input type="file" id="importHistoryInput" accept="application/json" style="display:none;" />
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <section class="card" style="margin-top: var(--space-4);" aria-label="Alle Gerichte">
+        <div class="card-header">
+          <h2 class="card-title">Gerichte-Bibliothek</h2>
+          <span class="badge" id="recipeCountBadge"></span>
+        </div>
+        <p class="small-text muted" style="margin-bottom: var(--space-3);">
+          Viele Rezepte stammen direkt aus euren handschriftlichen Plänen (z.B. Nudeln mit Tomatensoße, Reisfleisch, Suppe mit Palatschinken, Curry-Huhn, Burger mit Wedges, Wiener Schnitzel, Lasagne, Gulasch).[1]
+          Zusätzlich gibt es neue Inspirationen wie Gemüserisotto, Ofengemüse mit Feta oder Kartoffelgratin.
+          Tippe ein Rezept an, um Details zu sehen oder es dem aktuell ausgewählten Tag zuzuordnen.
+        </p>
+        <div class="recipes-list" id="recipesList"></div>
+      </section>
+
+      <footer>
+        Gemacht für eure Familie – Rezepte können natürlich nach Geschmack angepasst werden.
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    const recipes = [
+      {
+        id: 'nudeln-tomatensosse',
+        name: 'Nudeln mit Tomatensoße',
+        category: 'Pasta',
+        time: '20–25 min',
+        timeMinutes: 25,
+        shopping: ['Pasta', 'Zwiebeln', 'Knoblauch', 'stückige Tomaten aus der Dose', 'Tomatenmark', 'italienische Kräuter', 'Olivenöl', 'Salz', 'Pfeffer', 'Basilikum', 'Parmesan'],
+        ingredients: ['Pasta (z.B. Penne oder Spaghetti)', 'Zwiebeln', 'Knoblauchzehen', 'stückige Tomaten aus der Dose', 'Tomatenmark', 'italienische Kräuter', 'Olivenöl', 'Zucker', 'Salz und Pfeffer', 'frischer Basilikum', 'Parmesan'],
+        steps: ['Pasta in reichlich Salzwasser kochen.', 'Zwiebel und Knoblauch in Olivenöl anschwitzen.', 'Tomatenmark kurz mitrösten, dann Tomaten, Zucker und Kräuter zugeben.', '10 Minuten köcheln lassen, abschmecken.', 'Pasta mit der Sauce mischen und mit Basilikum und Parmesan servieren.']
+      },
+      {
+        id: 'reisfleisch',
+        name: 'Reisfleisch',
+        category: 'Eintopf',
+        time: '35–40 min',
+        timeMinutes: 40,
+        shopping: ['Schweine- oder Rindfleisch', 'Zwiebeln', 'Öl', 'Paprikapulver', 'Langkornreis', 'Gemüse- oder Rindsuppe', 'Paprika', 'Salz', 'Pfeffer', 'Majoran'],
+        ingredients: ['Schweine- oder Rindfleisch in Würfeln', 'Zwiebeln', 'Öl', 'Paprikapulver', 'Langkornreis', 'Gemüse- oder Rindsuppe', 'Paprika', 'Salz, Pfeffer, Majoran'],
+        steps: ['Fleisch in Öl anbraten und herausnehmen.', 'Zwiebel im Bratrückstand anschwitzen, Paprikapulver kurz mitrösten.', 'Reis zugeben und mit Suppe aufgießen.', 'Fleisch und Paprika untermischen, würzen und bei kleiner Hitze gar ziehen lassen.']
+      },
+      {
+        id: 'suppe-palatschinken',
+        name: 'Rindsuppe mit Palatschinken (Frittaten)',
+        category: 'Suppe',
+        time: '30 min',
+        timeMinutes: 30,
+        shopping: ['klare Rinds- oder Gemüsesuppe', 'Eier', 'Milch', 'Mehl', 'Salz', 'Öl oder Butter', 'Schnittlauch'],
+        ingredients: ['klare Rinds- oder Gemüsesuppe', 'Eier', 'Milch', 'Mehl', 'Salz', 'Öl oder Butter zum Ausbacken', 'Schnittlauch'],
+        steps: ['Aus Eiern, Milch, Mehl und Salz einen dünnen Teig rühren.', 'Palatschinken ausbacken, aufrollen und in Streifen schneiden.', 'Suppe erhitzen, Palatschinken in Teller geben und mit Suppe aufgießen.', 'Mit Schnittlauch bestreuen.']
+      },
+      {
+        id: 'tacos-faschiert',
+        name: 'Tacos mit Gemüse & Faschiertem',
+        category: 'Tex-Mex',
+        time: '30 min',
+        timeMinutes: 30,
+        shopping: ['Tortillas', 'gemischtes Faschiertes', 'Zwiebeln', 'Paprika', 'Mais aus der Dose', 'Paprikapulver', 'Kreuzkümmel', 'Chili', 'Salat', 'Tomaten', 'geriebener Käse', 'Naturjoghurt oder Sauerrahm', 'Salz', 'Pfeffer'],
+        ingredients: ['Tortillas', 'gemischtes Faschiertes', 'Zwiebeln', 'Paprika', 'Mais aus der Dose', 'Paprikapulver', 'Kreuzkümmel', 'Chili nach Geschmack', 'Salat', 'Tomatenwürfel', 'geriebener Käse', 'Naturjoghurt oder Sauerrahm', 'Salz, Pfeffer'],
+        steps: ['Faschiertes mit Zwiebel anbraten.', 'Paprika, Mais und Gewürze zugeben.', 'Tortillas erwärmen.', 'Mit Fleisch-Gemüse-Mischung, Salat, Tomaten und Käse füllen.', 'Mit Joghurt oder Sauerrahm servieren.']
+      },
+      {
+        id: 'curry-huhn-reis',
+        name: 'Curry-Huhn mit Reis',
+        category: 'Asiatisch',
+        time: '30–35 min',
+        timeMinutes: 35,
+        shopping: ['Hühnerbrust', 'Zwiebeln', 'Currypulver', 'Tomatenmark', 'Kokosmilch oder Obers', 'Gemüsebrühe', 'Paprika', 'Karotten', 'Basmatireis', 'Öl', 'Salz', 'Pfeffer'],
+        ingredients: ['Hühnerbrust in Streifen', 'Zwiebeln', 'Currypulver', 'Tomatenmark', 'Kokosmilch oder Obers', 'Gemüsebrühe', 'Paprika', 'Karotten', 'Basmatireis', 'Öl', 'Salz, Pfeffer'],
+        steps: ['Reis kochen.', 'Huhn in Öl anbraten und herausnehmen.', 'Zwiebel anschwitzen, Curry und Tomatenmark kurz mitrösten.', 'Mit Brühe und Kokosmilch aufgießen, Gemüse und Huhn zufügen.', 'Köcheln lassen, abschmecken und mit Reis servieren.']
+      },
+      {
+        id: 'huennchen-ofen',
+        name: 'Huhn im Ofen mit Gemüse & Reis',
+        category: 'Ofengericht',
+        time: '45–50 min',
+        timeMinutes: 50,
+        shopping: ['Hühnerkeulen oder -oberkeulen', 'Kartoffeln', 'Karotten', 'Paprika', 'Öl', 'Paprikapulver', 'Kräuter (Rosmarin/Thymian)', 'Salz', 'Pfeffer', 'Reis'],
+        ingredients: ['Hühnerkeulen oder -oberkeulen', 'Kartoffeln in Stücken', 'Karotten in Scheiben', 'Paprika in Stücken', 'Öl', 'Paprikapulver', 'Kräuter', 'Salz, Pfeffer', 'Reis als Beilage'],
+        steps: ['Backrohr vorheizen.', 'Gemüse mit Öl und Gewürzen mischen, auf ein Blech geben.', 'Hühnerteile darauf verteilen, würzen.', 'Braten, bis Fleisch und Gemüse gar sind.', 'Reis kochen und dazu servieren.']
+      },
+      {
+        id: 'wiener-schnitzel',
+        name: 'Wiener Schnitzel mit Beilage',
+        category: 'Klassiker',
+        time: '40 min',
+        timeMinutes: 40,
+        shopping: ['Schnitzelfleisch', 'Eier', 'Mehl', 'Semmelbrösel', 'Salz', 'Pfeffer', 'Öl oder Butterschmalz', 'Zitronen', 'Reis oder Kartoffeln/Pommes', 'grüner Salat'],
+        ingredients: ['Schnitzel (Kalb oder Schwein)', 'Eier', 'Mehl', 'Semmelbrösel', 'Salz, Pfeffer', 'Öl oder Butterschmalz', 'Zitronenspalten', 'Reis oder Kartoffeln/Pommes', 'grüner Salat'],
+        steps: ['Schnitzel klopfen, salzen und pfeffern.', 'In Mehl, Ei und Bröseln panieren.', 'In heißem Fett goldbraun backen.', 'Mit Beilage und Salat servieren.']
+      },
+      {
+        id: 'lasagne',
+        name: 'Lasagne al forno',
+        category: 'Auflauf',
+        time: '60 min',
+        timeMinutes: 60,
+        shopping: ['Lasagneblätter', 'Rinderfaschiertes', 'Zwiebeln', 'Knoblauch', 'Olivenöl', 'Tomaten aus der Dose', 'Tomatenmark', 'Oregano', 'Basilikum', 'Béchamelsauce oder Milch, Butter, Mehl', 'geriebener Käse', 'Salz', 'Pfeffer'],
+        ingredients: ['Lasagneblätter', 'Rinderfaschiertes', 'Zwiebeln', 'Knoblauch', 'Olivenöl', 'Tomaten aus der Dose', 'Tomatenmark', 'Oregano', 'Basilikum', 'Béchamelsauce', 'geriebener Käse', 'Salz, Pfeffer'],
+        steps: ['Zwiebel und Knoblauch anbraten, Faschiertes zugeben.', 'Tomaten, Tomatenmark und Kräuter einrühren und köcheln lassen.', 'In einer Form Sauce, Lasagneblätter und Béchamel schichten.', 'Mit Käse bestreuen und backen.']
+      },
+      {
+        id: 'gulasch',
+        name: 'Rindsgulasch',
+        category: 'Eintopf',
+        time: '90 min',
+        timeMinutes: 90,
+        shopping: ['Rindergulaschfleisch', 'Zwiebeln', 'Öl oder Schmalz', 'Paprikapulver', 'Majoran', 'Kümmel', 'Tomatenmark', 'Rindsuppe oder Wasser', 'Salz', 'Pfeffer', 'Beilage (Semmelknödel, Brot etc.)'],
+        ingredients: ['Rindergulaschfleisch', 'Zwiebeln', 'Öl oder Schmalz', 'Paprikapulver', 'Majoran', 'Kümmel', 'Tomatenmark', 'Rindsuppe oder Wasser', 'Salz, Pfeffer', 'Beilage nach Wahl'],
+        steps: ['Zwiebeln in Fett goldbraun rösten.', 'Paprika und Tomatenmark kurz mitrösten und mit Suppe ablöschen.', 'Fleisch und Gewürze zugeben.', 'Schmoren, bis das Fleisch weich ist.', 'Mit Beilage servieren.']
+      },
+      {
+        id: 'kuerbissuppe',
+        name: 'Kürbissuppe',
+        category: 'Suppe',
+        time: '30 min',
+        timeMinutes: 30,
+        shopping: ['Kürbis', 'Kartoffeln', 'Zwiebeln', 'Öl', 'Gemüsebrühe', 'Obers oder Kokosmilch', 'Salz', 'Pfeffer', 'Muskat', 'Kürbiskernöl', 'Kürbiskerne'],
+        ingredients: ['Kürbis in Würfeln', 'Kartoffeln', 'Zwiebeln', 'Öl', 'Gemüsebrühe', 'Obers oder Kokosmilch', 'Salz, Pfeffer, Muskat', 'Kürbiskernöl und Kerne'],
+        steps: ['Zwiebel anschwitzen, Kürbis und Kartoffeln mitrösten.', 'Mit Brühe aufgießen und weich kochen.', 'Mit Obers/Kokosmilch pürieren und würzen.', 'Mit Kürbiskernöl und Kernen servieren.']
+      },
+      {
+        id: 'tofucurry',
+        name: 'Tofu-Curry',
+        category: 'Vegetarisch',
+        time: '30 min',
+        timeMinutes: 30,
+        shopping: ['fester Tofu', 'Öl', 'Zwiebeln', 'Knoblauch', 'Currypaste oder Currypulver', 'Kokosmilch', 'Paprika', 'Zucchini', 'Erbsen', 'Salz', 'Pfeffer', 'Limettensaft', 'Basmatireis'],
+        ingredients: ['Tofu, gewürfelt', 'Öl', 'Zwiebeln', 'Knoblauch', 'Currypaste oder Currypulver', 'Kokosmilch', 'Paprika', 'Zucchini', 'Erbsen', 'Salz, Pfeffer, Limettensaft', 'Basmatireis'],
+        steps: ['Tofu knusprig anbraten und beiseitestellen.', 'Zwiebel und Knoblauch anschwitzen, Currypaste mitrösten.', 'Mit Kokosmilch aufgießen, Gemüse zugeben.', 'Köcheln lassen, Tofu einlegen und abschmecken.', 'Mit Reis servieren.']
+      },
+      {
+        id: 'kaiserschmarrn',
+        name: 'Kaiserschmarrn',
+        category: 'Süßspeise',
+        time: '30 min',
+        timeMinutes: 30,
+        shopping: ['Eier', 'Milch', 'Mehl', 'Zucker', 'Vanillezucker', 'Salz', 'Rosinen (optional)', 'Butter', 'Staubzucker', 'Apfelmus oder Zwetschkenröster'],
+        ingredients: ['Eier', 'Milch', 'Mehl', 'Zucker', 'Vanillezucker', 'Salz', 'Rosinen', 'Butter', 'Staubzucker', 'Apfelmus oder Zwetschkenröster'],
+        steps: ['Dotter mit Milch, Mehl, Zucker, Vanille und Salz verrühren.', 'Eiklar steif schlagen und unterheben, Rosinen zugeben.', 'Teig in Butter stocken lassen.', 'In Stücke reißen und fertig braten.', 'Mit Staubzucker bestreuen und mit Kompott servieren.']
+      },
+      {
+        id: 'faschierter-braten',
+        name: 'Faschierter Braten mit Püree',
+        category: 'Ofengericht',
+        time: '60 min',
+        timeMinutes: 60,
+        shopping: ['gemischtes Faschiertes', 'Zwiebeln', 'Ei', 'Semmelbrösel', 'Petersilie', 'Senf', 'Salz', 'Pfeffer', 'Paprikapulver', 'Kartoffeln', 'Butter', 'Milch', 'Muskat'],
+        ingredients: ['Faschiertes', 'Zwiebeln', 'Ei', 'Semmelbrösel', 'Petersilie', 'Senf', 'Salz, Pfeffer, Paprikapulver', 'Kartoffeln', 'Butter', 'Milch', 'Muskat'],
+        steps: ['Backrohr vorheizen.', 'Faschiertes mit Zwiebel, Ei, Bröseln, Petersilie, Senf und Gewürzen mischen.', 'Laib formen und backen.', 'Kartoffeln kochen, mit Butter und Milch zu Püree stampfen.', 'Braten in Scheiben schneiden und mit Püree servieren.']
+      },
+      {
+        id: 'toast',
+        name: 'Toast mit Schinken & Käse',
+        category: 'Schnelles Essen',
+        time: '15–20 min',
+        timeMinutes: 20,
+        shopping: ['Toastbrot', 'Schinken', 'Käse', 'Butter oder Kräuterbutter', 'Ketchup oder Senf', 'Salat'],
+        ingredients: ['Toastbrot', 'Schinken', 'Käse', 'Butter oder Kräuterbutter', 'Ketchup oder Senf', 'Salat als Beilage'],
+        steps: ['Toast mit Butter bestreichen.', 'Mit Schinken und Käse belegen, zweiten Toast darauflegen.', 'Im Toaster, Ofen oder Kontaktgrill knusprig backen.', 'Mit Salat servieren.']
+      },
+      {
+        id: 'gemuese-risotto',
+        name: 'Cremiges Gemüserisotto',
+        category: 'Reisgericht',
+        time: '35–40 min',
+        timeMinutes: 40,
+        shopping: ['Risottoreis', 'Zwiebeln', 'Olivenöl', 'Weißwein oder mehr Brühe', 'Gemüsebrühe', 'Zucchini', 'Karotten', 'Butter', 'Parmesan', 'Salz', 'Pfeffer'],
+        ingredients: ['Risottoreis', 'Zwiebeln', 'Olivenöl', 'Weißwein oder mehr Brühe', 'Gemüsebrühe', 'Zucchini', 'Karotten', 'Butter', 'Parmesan', 'Salz, Pfeffer'],
+        steps: ['Zwiebel in Öl anschwitzen, Reis zugeben.', 'Mit Wein ablöschen und nach und nach Brühe zugießen.', 'Gemüsewürfel zufügen und garen.', 'Butter und Parmesan einrühren, abschmecken.']
+      },
+      {
+        id: 'burger-wedges',
+        name: 'Burger mit Potato Wedges',
+        category: 'Comfort Food',
+        time: '40 min',
+        timeMinutes: 40,
+        shopping: ['Burgerbrötchen', 'Rinderfaschiertes', 'Ei', 'Semmelbrösel', 'Senf', 'Salz', 'Pfeffer', 'Käsescheiben', 'Salat', 'Tomaten', 'Gurken', 'Ketchup', 'Mayo', 'Kartoffeln für Wedges', 'Öl', 'Paprikapulver'],
+        ingredients: ['Burgerbrötchen', 'Rinderfaschiertes', 'Ei', 'Semmelbrösel', 'Senf', 'Salz, Pfeffer', 'Käsescheiben', 'Salatblätter', 'Tomaten', 'Gurken', 'Ketchup, Mayo', 'Kartoffeln', 'Öl', 'Paprikapulver'],
+        steps: ['Kartoffeln in Spalten schneiden, mit Öl und Gewürzen mischen und backen.', 'Faschiertes mit Ei, Bröseln, Senf und Gewürzen mischen, Laibchen braten.', 'Brötchen rösten, mit Sauce, Salat und Fleisch belegen, mit Wedges servieren.']
+      },
+      {
+        id: 'erbsensuppe-topfenknoedel',
+        name: 'Erbsensuppe mit Topfenknödel',
+        category: 'Suppe',
+        time: '35–40 min',
+        timeMinutes: 40,
+        shopping: ['Erbsen (TK)', 'Zwiebeln', 'Butter', 'Gemüsebrühe', 'Obers', 'Salz', 'Pfeffer', 'Topfen', 'Ei', 'Grieß', 'Mehl', 'Muskat'],
+        ingredients: ['Erbsen (TK)', 'Zwiebeln', 'Butter', 'Gemüsebrühe', 'Obers', 'Salz, Pfeffer', 'Topfen', 'Ei', 'Grieß', 'Mehl', 'Muskat'],
+        steps: ['Zwiebel in Butter anschwitzen, Erbsen mitrösten und mit Brühe aufgießen.', 'Weich kochen, pürieren und mit Obers abschmecken.', 'Topfen, Ei, Grieß, Mehl und Gewürze mischen, knödel formen und in Wasser ziehen lassen.', 'Knödel in die Suppe geben.']
+      },
+      {
+        id: 'fisch-salat',
+        name: 'Fischfilet mit gemischtem Salat',
+        category: 'Leichtes Essen',
+        time: '25–30 min',
+        timeMinutes: 30,
+        shopping: ['Fischfilets (z.B. Lachs, Kabeljau)', 'Öl', 'Zitronen', 'Salz', 'Pfeffer', 'Blattsalat', 'Gurken', 'Tomaten', 'Salatdressing'],
+        ingredients: ['Fischfilets', 'Öl', 'Zitronensaft', 'Salz, Pfeffer', 'gemischter Salat', 'Dressing nach Wahl'],
+        steps: ['Fisch würzen und in Öl braten oder im Ofen garen.', 'Salat putzen und mit Dressing mischen.', 'Fisch mit Salat servieren.']
+      },
+      {
+        id: 'kaesespaetzle',
+        name: 'Käsespätzle mit Röstzwiebeln',
+        category: 'Klassiker',
+        time: '35 min',
+        timeMinutes: 35,
+        shopping: ['Spätzle (frisch oder getrocknet)', 'kräftiger Käse (Bergkäse)', 'Zwiebeln', 'Butter', 'Schnittlauch oder Röstzwiebeln'],
+        ingredients: ['Spätzle', 'geriebener Käse', 'Zwiebeln', 'Butter', 'Schnittlauch oder Röstzwiebeln'],
+        steps: ['Zwiebelringe in Butter goldbraun rösten.', 'Spätzle kochen oder erwärmen.', 'Spätzle und Käse in einer Form schichten und überbacken.', 'Mit Zwiebeln und Schnittlauch servieren.']
+      },
+      {
+        id: 'calamari-oder-fisch',
+        name: 'Calamari oder Fisch mit grünem Salat',
+        category: 'Leichtes Essen',
+        time: '30 min',
+        timeMinutes: 30,
+        shopping: ['Calamari-Ringe oder Fischfilets', 'Öl', 'Zitronen', 'Salz', 'Pfeffer', 'Paniermehl (optional)', 'grüner Salat', 'Dressing'],
+        ingredients: ['Calamari-Ringe oder Fischfilets', 'Öl', 'Zitronensaft', 'Salz, Pfeffer', 'Paniermehl (optional)', 'grüner Salat', 'Dressing'],
+        steps: ['Calamari oder Fisch würzen und nach Wunsch panieren.', 'In Öl braten oder im Ofen backen.', 'Salat mit Dressing mischen.', 'Mit Zitronenspalten servieren.']
+      },
+      {
+        id: 'braunschweiger-gulasch',
+        name: 'Braunschweiger Gulasch',
+        category: 'Eintopf',
+        time: '75 min',
+        timeMinutes: 75,
+        shopping: ['gemischtes Gulaschfleisch', 'Zwiebeln', 'Öl oder Schmalz', 'Paprikapulver', 'Majoran', 'Kümmel', 'Tomatenmark', 'Rindsuppe oder Wasser', 'Salz', 'Pfeffer'],
+        ingredients: ['gemischtes Gulaschfleisch', 'Zwiebeln', 'Öl oder Schmalz', 'Paprikapulver', 'Majoran', 'Kümmel', 'Tomatenmark', 'Rindsuppe oder Wasser', 'Salz, Pfeffer'],
+        steps: ['Zwiebeln rösten, Gewürze und Tomatenmark kurz mitrösten.', 'Mit Suppe ablöschen, Fleisch zugeben.', 'Schmoren, bis das Fleisch weich ist.', 'Mit Beilage servieren.']
+      },
+      {
+        id: 'flammkuchen',
+        name: 'Flammkuchen',
+        category: 'Ofengericht',
+        time: '30–35 min',
+        timeMinutes: 35,
+        shopping: ['Flammkuchenteig oder dünner Pizzateig', 'Crème fraîche', 'Speckwürfel', 'Zwiebeln', 'Salz', 'Pfeffer', 'Muskat'],
+        ingredients: ['Flammkuchenteig', 'Crème fraîche', 'Speckwürfel', 'Zwiebeln', 'Salz, Pfeffer, Muskat'],
+        steps: ['Ofen vorheizen.', 'Teig ausrollen, mit Crème fraîche bestreichen und würzen.', 'Mit Speck und Zwiebeln belegen.', 'Knusprig backen.']
+      },
+      {
+        id: 'ofengemuese-feta',
+        name: 'Ofengemüse mit Feta',
+        category: 'Vegetarisch',
+        time: '35–40 min',
+        timeMinutes: 40,
+        shopping: ['Kartoffeln', 'Karotten', 'Zucchini', 'Paprika', 'rote Zwiebeln', 'Knoblauch', 'Olivenöl', 'Kräuter (z.B. Rosmarin, Thymian)', 'Salz', 'Pfeffer', 'Feta'],
+        ingredients: ['Kartoffeln', 'Karotten', 'Zucchini', 'Paprika', 'rote Zwiebeln', 'Knoblauch', 'Olivenöl', 'Kräuter', 'Salz, Pfeffer', 'Feta'],
+        steps: ['Backrohr vorheizen.', 'Gemüse in Stücke schneiden, mit Öl und Kräutern mischen.', 'Auf ein Blech geben und rösten.', 'Zum Schluss Feta darüberbröseln und kurz mitbacken.']
+      },
+      {
+        id: 'spaghetti-bolognese',
+        name: 'Spaghetti Bolognese',
+        category: 'Pasta',
+        time: '35–40 min',
+        timeMinutes: 40,
+        shopping: ['Spaghetti', 'Rinderfaschiertes', 'Zwiebeln', 'Karotten', 'Sellerie (optional)', 'Knoblauch', 'Tomaten aus der Dose', 'Tomatenmark', 'Olivenöl', 'italienische Kräuter', 'Salz', 'Pfeffer', 'Parmesan'],
+        ingredients: ['Spaghetti', 'Rinderfaschiertes', 'Zwiebeln', 'Karotten', 'Sellerie', 'Knoblauch', 'Tomaten aus der Dose', 'Tomatenmark', 'Olivenöl', 'italienische Kräuter', 'Salz, Pfeffer', 'Parmesan'],
+        steps: ['Spaghetti kochen.', 'Gemüse und Knoblauch in Öl anbraten, Faschiertes zugeben.', 'Tomaten und Tomatenmark einrühren, würzen und köcheln lassen.', 'Spaghetti mit der Sauce und Parmesan servieren.']
+      },
+      {
+        id: 'pfannkuchen-suess',
+        name: 'Süße Pfannkuchen',
+        category: 'Süßspeise',
+        time: '25 min',
+        timeMinutes: 25,
+        shopping: ['Eier', 'Milch', 'Mehl', 'Salz', 'Zucker', 'Öl oder Butter', 'Marmelade oder Nutella', 'Obst nach Wahl'],
+        ingredients: ['Eier', 'Milch', 'Mehl', 'Prise Salz', 'Zucker', 'Öl oder Butter', 'Marmelade oder Nutella', 'Obst'],
+        steps: ['Teig aus Eiern, Milch, Mehl, Salz und Zucker rühren.', 'In der Pfanne dünne Pfannkuchen ausbacken.', 'Mit Marmelade, Nutella oder Obst füllen und aufrollen.']
+      },
+      {
+        id: 'grillspiess-reis',
+        name: 'Grillspieße mit Reis & Salat',
+        category: 'Grillgericht',
+        time: '40 min',
+        timeMinutes: 40,
+        shopping: ['Hühner- oder Schweinefleisch für Spieße', 'Paprika', 'Zwiebeln', 'Zucchini', 'Öl', 'Grillgewürz', 'Reis', 'Salat', 'Dressing'],
+        ingredients: ['Fleisch für Spieße', 'Paprika', 'Zwiebeln', 'Zucchini', 'Öl', 'Grillgewürz', 'Reis', 'Salat', 'Dressing'],
+        steps: ['Gemüse und Fleisch in Stücke schneiden, würzen und auf Spieße stecken.', 'Spieße grillen oder im Ofen backen.', 'Reis kochen, Salat vorbereiten.', 'Mit Spießen servieren.']
+      },
+      {
+        id: 'kartoffelgratin',
+        name: 'Kartoffelgratin',
+        category: 'Auflauf',
+        time: '50–60 min',
+        timeMinutes: 55,
+        shopping: ['Kartoffeln', 'Obers oder Milch', 'Knoblauch', 'geriebener Käse', 'Butter', 'Salz', 'Pfeffer', 'Muskat'],
+        ingredients: ['Kartoffeln in Scheiben', 'Obers oder Milch', 'Knoblauch', 'geriebener Käse', 'Butter', 'Salz, Pfeffer, Muskat'],
+        steps: ['Backrohr vorheizen.', 'Kartoffelscheiben in eine Form schichten.', 'Obers/Milch mit Knoblauch und Gewürzen mischen und darüber gießen.', 'Mit Käse bestreuen und backen, bis alles weich und goldbraun ist.']
+      }
+    ];
+
+    const weekdays = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+
+    const weekGrid = document.getElementById('weekGrid');
+    const recipesList = document.getElementById('recipesList');
+    const recipeCountBadge = document.getElementById('recipeCountBadge');
+    const weekBadge = document.getElementById('weekBadge');
+
+    const detailTitle = document.getElementById('detailTitle');
+    const detailCategory = document.getElementById('detailCategory');
+    const detailTime = document.getElementById('detailTime');
+    const ingredientsList = document.getElementById('ingredientsList');
+    const stepsList = document.getElementById('stepsList');
+
+    const shoppingListEl = document.getElementById('shoppingList');
+    const shoppingEmpty = document.getElementById('shoppingEmpty');
+    const historyWeeksEl = document.getElementById('historyWeeks');
+
+    const statRecipes = document.getElementById('statRecipes');
+    const statAvgTime = document.getElementById('statAvgTime');
+    const statSelectedDay = document.getElementById('statSelectedDay');
+
+    let currentRecipeId = null;
+    let selectedDayIndex = null; // 0-6
+    let currentWeekPlan = weekdays.map(day => ({ day, recipeId: null }));
+    let weekCounter = 1;
+    let history = [];
+    const shoppingSet = new Set();
+
+    function computeStats() {
+      statRecipes.textContent = recipes.length.toString();
+      const withTime = recipes.filter(r => typeof r.timeMinutes === 'number');
+      if (withTime.length) {
+        const avg = Math.round(withTime.reduce((sum, r) => sum + r.timeMinutes, 0) / withTime.length);
+        statAvgTime.textContent = 'ca. ' + avg + ' min';
+      }
+    }
+
+    function renderRecipesList() {
+      recipeCountBadge.textContent = recipes.length + ' Gerichte';
+      recipesList.innerHTML = '';
+      const sorted = recipes.slice().sort((a, b) => a.name.localeCompare(b.name, 'de'));
+      for (const recipe of sorted) {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'recipe-item';
+        item.dataset.id = recipe.id;
+        item.innerHTML = `<span>${recipe.name}</span><small>${recipe.category}</small>`;
+        item.addEventListener('click', () => {
+          // Wenn ein Tag ausgewählt ist, ordnen wir dem Tag dieses Rezept zu
+          if (selectedDayIndex !== null) {
+            assignRecipeToSelectedDay(recipe.id);
+          }
+          selectRecipe(recipe.id);
+        });
+        recipesList.appendChild(item);
+      }
+    }
+
+    function selectRecipe(id) {
+      const recipe = recipes.find(r => r.id === id);
+      if (!recipe) return;
+      currentRecipeId = id;
+
+      document.querySelectorAll('.recipe-item').forEach(el => {
+        el.classList.toggle('active', el.dataset.id === id);
+      });
+
+      detailTitle.textContent = recipe.name;
+      detailCategory.textContent = recipe.category;
+      detailTime.textContent = recipe.time;
+
+      ingredientsList.innerHTML = '';
+      const ingList = recipe.ingredients && recipe.ingredients.length ? recipe.ingredients : (recipe.shopping || []);
+      ingList.forEach(ing => {
+        const li = document.createElement('li');
+        li.textContent = ing;
+        ingredientsList.appendChild(li);
+      });
+
+      stepsList.innerHTML = '';
+      (recipe.steps || []).forEach(step => {
+        const li = document.createElement('li');
+        li.textContent = step;
+        stepsList.appendChild(li);
+      });
+    }
+
+    function renderWeek() {
+      weekGrid.innerHTML = '';
+      currentWeekPlan.forEach((slot, index) => {
+        const recipe = slot.recipeId ? recipes.find(r => r.id === slot.recipeId) : null;
+        const title = recipe ? recipe.name : 'Noch nichts geplant';
+        const cat = recipe ? recipe.category : 'Tippe, um ein Gericht zu wählen';
+        const card = document.createElement('article');
+        card.className = 'day-card';
+        if (selectedDayIndex === index) card.classList.add('selected');
+        card.innerHTML = `<div class="day-name">${slot.day}</div><div class="day-meal">${title}</div><div class="day-note">${cat}</div>`;
+        card.addEventListener('click', () => {
+          if (selectedDayIndex === index) {
+            selectedDayIndex = null;
+          } else {
+            selectedDayIndex = index;
+          }
+          updateSelectedDayLabel();
+          renderWeek();
+        });
+        weekGrid.appendChild(card);
+      });
+    }
+
+    function updateSelectedDayLabel() {
+      if (selectedDayIndex === null) {
+        statSelectedDay.textContent = 'Keiner';
+      } else {
+        statSelectedDay.textContent = weekdays[selectedDayIndex];
+      }
+    }
+
+    function assignRecipeToSelectedDay(recipeId) {
+      if (selectedDayIndex === null) return;
+      currentWeekPlan[selectedDayIndex].recipeId = recipeId;
+      renderWeek();
+    }
+
+    function suggestWeek() {
+      const shuffled = shuffle(recipes);
+      currentWeekPlan = weekdays.map((day, idx) => ({ day, recipeId: shuffled[idx % shuffled.length].id }));
+      renderWeek();
+    }
+
+    function clearWeek() {
+      currentWeekPlan = weekdays.map(day => ({ day, recipeId: null }));
+      renderWeek();
+    }
+
+    function shuffle(array) {
+      const arr = array.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function addIngredientsOfRecipe(id) {
+      const recipe = recipes.find(r => r.id === id);
+      if (!recipe) return;
+      const list = recipe.shopping && recipe.shopping.length ? recipe.shopping : (recipe.ingredients || []);
+      list.forEach(ing => shoppingSet.add(ing));
+      renderShoppingList();
+    }
+
+    function addIngredientsOfWeek() {
+      currentWeekPlan.forEach(slot => {
+        if (!slot.recipeId) return;
+        const rec = recipes.find(r => r.id === slot.recipeId);
+        if (!rec) return;
+        const list = rec.shopping && rec.shopping.length ? rec.shopping : (rec.ingredients || []);
+        list.forEach(ing => shoppingSet.add(ing));
+      });
+      renderShoppingList();
+    }
+
+    function renderShoppingList() {
+      shoppingListEl.innerHTML = '';
+      const items = Array.from(shoppingSet);
+      if (!items.length) {
+        shoppingEmpty.style.display = 'block';
+        return;
+      }
+      shoppingEmpty.style.display = 'none';
+      items.sort((a, b) => a.localeCompare(b, 'de'));
+      items.forEach(ing => {
+        const li = document.createElement('li');
+        li.textContent = ing;
+        shoppingListEl.appendChild(li);
+      });
+    }
+
+    function clearShoppingList() {
+      shoppingSet.clear();
+      renderShoppingList();
+    }
+
+    function downloadShoppingList() {
+      const items = Array.from(shoppingSet);
+      if (!items.length) return;
+      const lines = ['Einkaufsliste (für ca. 4 Personen)', '', ...items.map(i => '- ' + i)];
+      const text = lines.join('\n');
+      const blob = new Blob([text], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'einkaufsliste.txt';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function saveCurrentWeekToHistory() {
+      const snapshot = {
+        label: 'Woche ' + weekCounter,
+        createdAt: new Date().toISOString(),
+        items: currentWeekPlan.map(slot => ({ day: slot.day, recipeId: slot.recipeId }))
+      };
+      history.unshift(snapshot);
+      weekCounter += 1;
+      weekBadge.textContent = snapshot.label;
+      renderHistory();
+    }
+
+    function renderHistory() {
+      historyWeeksEl.innerHTML = '';
+      if (!history.length) {
+        const msg = document.createElement('div');
+        msg.className = 'shopping-empty';
+        msg.textContent = 'Noch keine Wochen gespeichert.';
+        historyWeeksEl.appendChild(msg);
+        return;
+      }
+      history.slice(0, 8).forEach((week, index) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'history-week';
+        const label = week.label || ('Woche ' + (index + 1));
+        let dateLabel = '';
+        if (week.createdAt) {
+          try {
+            const d = new Date(week.createdAt);
+            dateLabel = d.toLocaleDateString('de-AT', { day: '2-digit', month: '2-digit' });
+          } catch (e) {
+            dateLabel = '';
+          }
+        }
+        wrap.innerHTML = `<div class="history-week-title"><span>${label}</span><span>${dateLabel}</span></div>`;
+        const grid = document.createElement('div');
+        grid.className = 'history-week-grid';
+        (week.items || []).forEach(it => {
+          const rec = recipes.find(r => r.id === it.recipeId);
+          const name = rec ? rec.name : '–';
+          const div = document.createElement('div');
+          div.innerHTML = `<span class="history-day">${(it.day || '').substring(0, 2)}:</span> ${name}`;
+          grid.appendChild(div);
+        });
+        wrap.appendChild(grid);
+        historyWeeksEl.appendChild(wrap);
+      });
+    }
+
+    function exportHistory() {
+      if (!history.length) return;
+      const data = JSON.stringify({ weeks: history }, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'essensplan-verlauf.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function importHistoryFromFile(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const obj = JSON.parse(e.target.result);
+          if (obj && Array.isArray(obj.weeks)) {
+            history = obj.weeks;
+            renderHistory();
+          }
+        } catch (err) {
+          console.error('Fehler beim Import des Verlaufs', err);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    document.getElementById('suggestWeekBtn').addEventListener('click', suggestWeek);
+    document.getElementById('clearWeekBtn').addEventListener('click', () => { selectedDayIndex = null; updateSelectedDayLabel(); clearWeek(); });
+
+    document.getElementById('addCurrentToListBtn').addEventListener('click', () => {
+      if (currentRecipeId) addIngredientsOfRecipe(currentRecipeId);
+    });
+    document.getElementById('addWeekToListBtn').addEventListener('click', addIngredientsOfWeek);
+    document.getElementById('downloadListBtn').addEventListener('click', downloadShoppingList);
+    document.getElementById('clearListBtn').addEventListener('click', clearShoppingList);
+
+    document.getElementById('saveWeekBtn').addEventListener('click', saveCurrentWeekToHistory);
+    document.getElementById('exportHistoryBtn').addEventListener('click', exportHistory);
+    const importBtn = document.getElementById('importHistoryBtn');
+    const importInput = document.getElementById('importHistoryInput');
+    importBtn.addEventListener('click', () => importInput.click());
+    importInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) importHistoryFromFile(file);
+      e.target.value = '';
+    });
+
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+
+    function setTheme(theme) {
+      document.body.setAttribute('data-theme', theme);
+      document.documentElement.setAttribute('data-theme', theme);
+      themeIcon.textContent = theme === 'dark' ? '🌙' : '🌞';
+    }
+
+    themeToggle.addEventListener('click', () => {
+      const current = document.body.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      setTheme(current === 'dark' ? 'light' : 'dark');
+    });
+
+    function init() {
+      computeStats();
+      renderRecipesList();
+      clearWeek();
+      renderHistory();
+      updateSelectedDayLabel();
+      if (recipes.length) selectRecipe(recipes[0].id);
+    }
+
+    init();
+  </script>
+</body>
+</html>
